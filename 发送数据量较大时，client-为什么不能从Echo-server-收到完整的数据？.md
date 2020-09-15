@@ -18,14 +18,15 @@ https://github.com/chenshuo/muduo/issues/366
 
 - 不能。如果想保证服务端发送完整，怎么办？修改server的机制，read EOF之后，检查发送缓冲区是否清空，待清空后，再close(或者定时，延迟close和析构)。
 
-2. destroyChannel 的时候，为什么使用的是shared_from_this 来支持tcp connection 的关闭 connection_callback_(this)？
-  - Tcp connection何时析构？ connectDestroyed之后，conn.reset()
+3. destroyChannel 的时候，为什么使用的是shared_from_this 来支持tcp connection 的关闭 connection_callback_(this)？
 
-`
+- Tcp connection何时析构？ connectDestroyed之后，conn.reset()
+
+```
     conn->getLoop()->runInLoop(
       boost::bind(&TcpConnection::connectDestroyed, conn));
     conn.reset();
-` 
-  - 为什么使用connectDestroyed(shared_from_this)? 若回调中，有另外一个线程引用了tcp connection，最好是 shared from this，避免访问异常。若在同一个线程中，没有太大必要使用shared_from_this.
+```
+- 为什么使用connectDestroyed(shared_from_this)? 若回调中，有另外一个线程引用了tcp connection，最好是 shared from this，避免访问异常。若在同一个线程中，没有太大必要使用shared_from_this.
 
 
